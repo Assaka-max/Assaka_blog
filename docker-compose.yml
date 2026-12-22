@@ -41,6 +41,9 @@ services:
       DB_NAME: ${DB_NAME:-assaka_blog}
       PORT: 3000
       TZ: Asia/Shanghai
+      ADMIN_USERNAME: "${ADMIN_USERNAME:?ADMIN_USERNAME is required}"
+      ADMIN_PASSWORD_HASH: "${ADMIN_PASSWORD_HASH:?ADMIN_PASSWORD_HASH is required}"
+      ADMIN_SESSION_HOURS: "${ADMIN_SESSION_HOURS:-168}"
     depends_on:
       mysql:
         condition: service_healthy

@@ -1,8 +1,7 @@
-import { createRouter, createWebHistory } from "vue-router";
+import { createRouter, createWebHistory, type RouteRecordRaw } from "vue-router";
+import { ensureAdminSession } from "@/admin/session";
 
-const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [
+const routes: RouteRecordRaw[] = [
     {
       path: '/',
       name: 'home',
@@ -33,8 +32,59 @@ const router = createRouter({
       name: 'about',
       component: () => import('../views/AboutView.vue')
     },
-    //等等
-  ]
+    {
+      path: '/admin/login',
+      name: 'adminLogin',
+      component: () => import('../views/admin/AdminLoginView.vue'),
+      meta: { adminGuest: true }
+    },
+    {
+      path: '/admin',
+      component: () => import('../layouts/AdminLayout.vue'),
+      meta: { requiresAdmin: true },
+      children: [
+        {
+          path: '',
+          name: 'adminPosts',
+          component: () => import('../views/admin/AdminPostListView.vue')
+        },
+        {
+          path: 'posts/new',
+          name: 'adminPostNew',
+          component: () => import('../views/admin/AdminPostEditView.vue')
+        },
+        {
+          path: 'posts/:id',
+          name: 'adminPostEdit',
+          component: () => import('../views/admin/AdminPostEditView.vue')
+        }
+      ]
+    }
+]
+
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes,
+  scrollBehavior(_to, _from, savedPosition) {
+    return savedPosition ?? { top: 0 }
+  }
+})
+
+router.beforeEach(async (to) => {
+  const requiresAdmin = to.matched.some((record) => record.meta.requiresAdmin)
+  const isLoginPage = to.matched.some((record) => record.meta.adminGuest)
+
+  if (requiresAdmin) {
+    const user = await ensureAdminSession()
+    if (!user) {
+      return { name: 'adminLogin', query: { redirect: to.fullPath } }
+    }
+  }
+
+  if (isLoginPage) {
+    const user = await ensureAdminSession()
+    if (user) return { name: 'adminPosts' }
+  }
 })
 
 export default router

@@ -4,6 +4,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { PostModule } from './posts/post.module.js';
 import { TagModule } from './tags/tag.module.js';
 import { PageModule } from './pages/page.module.js';
+import { AdminModule } from './admin/admin.module.js';
 
 
 
@@ -28,6 +29,7 @@ import { PageModule } from './pages/page.module.js';
     PostModule,
     TagModule,
     PageModule,
+    AdminModule,
   ],
 
 })
